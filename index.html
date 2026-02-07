@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Sportiness Index Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for the table container */
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .input-cell {
+            transition: all 0.2s;
+        }
+        .input-cell:focus {
+            background-color: #fffbeb; /* amber-50 */
+            outline: 2px solid #f59e0b; /* amber-500 */
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        
+        <!-- Header -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6 border-l-8 border-blue-600">
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Sportiness Index Calculator</h1>
+            <p class="text-slate-600">
+                An interactive tool to quantify "sportiness" based on Physicality, Skill, Strategy, and Competition.
+                Experiment with weights and calculation methods.
+            </p>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+            
+            <!-- Weight Configuration -->
+            <div class="lg:col-span-3 bg-white rounded-xl shadow-md p-6">
+                
+                <!-- Top Bar: Title + Calc Method Toggle -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
+                    <div class="flex items-center gap-4">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>
+                            Settings
+                        </h2>
+                        
+                        <!-- Method Toggle -->
+                        <div class="bg-slate-100 p-1 rounded-lg flex text-xs font-bold">
+                            <button id="btnArithmetic" onclick="setMethod('arithmetic')" class="px-3 py-1 rounded-md bg-white shadow-sm text-blue-700 transition-all">
+                                Arithmetic Mean
+                            </button>
+                            <button id="btnGeometric" onclick="setMethod('geometric')" class="px-3 py-1 rounded-md text-slate-500 hover:text-slate-700 transition-all">
+                                Geometric Mean
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="resetWeights" class="text-xs text-blue-600 hover:underline">Reset Defaults</button>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-red-50 p-3 rounded-lg border border-red-100">
+                        <label class="block text-xs font-bold text-red-800 uppercase mb-1">Physicality %</label>
+                        <input type="number" id="weightP" value="45" class="w-full bg-white border border-red-200 rounded px-2 py-1 text-red-900 font-bold text-center" onchange="updateWeights()">
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-lg border border-blue-100">
+                        <label class="block text-xs font-bold text-blue-800 uppercase mb-1">Skill %</label>
+                        <input type="number" id="weightK" value="25" class="w-full bg-white border border-blue-200 rounded px-2 py-1 text-blue-900 font-bold text-center" onchange="updateWeights()">
+                    </div>
+                    <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                        <label class="block text-xs font-bold text-purple-800 uppercase mb-1">Strategy %</label>
+                        <input type="number" id="weightT" value="15" class="w-full bg-white border border-purple-200 rounded px-2 py-1 text-purple-900 font-bold text-center" onchange="updateWeights()">
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-100">
+                        <label class="block text-xs font-bold text-emerald-800 uppercase mb-1">Competition %</label>
+                        <input type="number" id="weightC" value="15" class="w-full bg-white border border-emerald-200 rounded px-2 py-1 text-emerald-900 font-bold text-center" onchange="updateWeights()">
+                    </div>
+                </div>
+                <div id="weightWarning" class="text-xs text-red-600 mt-2 hidden font-bold text-center">Total must equal 100%</div>
+            </div>
+
+            <!-- Legend/Key -->
+            <div class="bg-white rounded-xl shadow-md p-6 flex flex-col justify-center">
+                 <h3 class="text-sm font-bold text-slate-500 uppercase mb-3">Index Key</h3>
+                 <div class="space-y-3 text-xs font-bold">
+                     <div class="flex items-center p-2 bg-green-50 rounded border border-green-100">
+                        <span class="w-4 h-4 rounded-full bg-green-500 mr-3 shadow-sm"></span> 
+                        <div class="flex flex-col">
+                            <span class="text-green-800">75 - 100</span>
+                            <span class="text-green-600 font-normal">Definite Sport</span>
+                        </div>
+                    </div>
+                     <div class="flex items-center p-2 bg-yellow-50 rounded border border-yellow-100">
+                        <span class="w-4 h-4 rounded-full bg-yellow-400 mr-3 shadow-sm"></span> 
+                        <div class="flex flex-col">
+                            <span class="text-yellow-800">40 - 74</span>
+                            <span class="text-yellow-600 font-normal">Moderate / Game</span>
+                        </div>
+                    </div>
+                     <div class="flex items-center p-2 bg-red-50 rounded border border-red-100">
+                        <span class="w-4 h-4 rounded-full bg-red-500 mr-3 shadow-sm"></span> 
+                        <div class="flex flex-col">
+                            <span class="text-red-800">0 - 39</span>
+                            <span class="text-red-600 font-normal">Pastime / Hobby</span>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+        </div>
+
+        <!-- Main Spreadsheet Table -->
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden">
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-800 text-white uppercase font-bold text-xs tracking-wider">
+                        <tr>
+                            <th class="p-4 sticky left-0 bg-slate-800 z-20 w-48 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.3)]">Activity</th>
+                            
+                            <!-- Physicality Group -->
+                            <th class="p-2 text-center bg-red-900/50 border-l border-slate-600" title="Cardiovascular Demand">P: Cardio</th>
+                            <th class="p-2 text-center bg-red-900/50" title="Strength & Power">P: Str</th>
+                            <th class="p-2 text-center bg-red-900/50" title="Agility & Reflexes">P: Agil</th>
+                            <th class="p-2 text-center bg-red-800 text-red-200 font-black w-16" title="Physicality Domain Score">PHYS</th>
+
+                            <!-- Skill Group -->
+                            <th class="p-2 text-center bg-blue-900/50 border-l border-slate-600" title="Motor Complexity">K: Motor</th>
+                            <th class="p-2 text-center bg-blue-900/50" title="Precision & Accuracy">K: Prec</th>
+                            <th class="p-2 text-center bg-blue-800 text-blue-200 font-black w-16" title="Skill Domain Score">SKILL</th>
+
+                            <!-- Strategy Group -->
+                            <th class="p-2 text-center bg-purple-900/50 border-l border-slate-600" title="Strategic Depth">T: Depth</th>
+                            <th class="p-2 text-center bg-purple-900/50" title="Tactical Reactiveness">T: React</th>
+                            <th class="p-2 text-center bg-purple-800 text-purple-200 font-black w-16" title="Strategy Domain Score">STRAT</th>
+
+                            <!-- Competition Group -->
+                            <th class="p-2 text-center bg-emerald-900/50 border-l border-slate-600" title="Direct Opposition">C: Opp</th>
+                            <th class="p-2 text-center bg-emerald-900/50" title="Structure & Rules">C: Rule</th>
+                            <th class="p-2 text-center bg-emerald-800 text-emerald-200 font-black w-16" title="Competition Domain Score">COMP</th>
+
+                            <!-- Final Score -->
+                            <th class="p-4 text-center sticky right-0 bg-slate-900 z-20 w-24 shadow-[-2px_0_5px_-2px_rgba(0,0,0,0.3)] text-lg">INDEX</th>
+                            <th class="p-2 text-center bg-slate-900 w-10"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="sportsTableBody" class="divide-y divide-slate-100">
+                        <!-- Rows will be injected here via JS -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Add Row Button -->
+            <div class="p-4 bg-slate-50 border-t border-slate-200">
+                <button onclick="addNewRow()" class="flex items-center gap-2 text-slate-600 hover:text-blue-600 font-bold transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                    </svg>
+                    Add New Activity
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        // Initial Data based on our conversation
+        let sportsData = [
+            { id: 1, name: "Formula 1 Racing", pc: 8.5, ps: 7, pa: 10, km: 9.5, kp: 10, td: 9, tr: 10, co: 8, cs: 10 },
+            { id: 2, name: "Boxing", pc: 9, ps: 8, pa: 10, km: 8, kp: 7, td: 7, tr: 10, co: 10, cs: 10 },
+            { id: 3, name: "Soccer", pc: 9, ps: 6, pa: 8, km: 8, kp: 7, td: 8, tr: 9, co: 8, cs: 10 },
+            { id: 11, name: "Competitive Diving", pc: 4, ps: 8, pa: 10, km: 10, kp: 10, td: 3, tr: 2, co: 1, cs: 10 },
+            { id: 10, name: "Rock Climbing", pc: 6, ps: 9, pa: 7, km: 8, kp: 8, td: 7, tr: 5, co: 2, cs: 9 },
+            { id: 4, name: "Baseball", pc: 3, ps: 6, pa: 7, km: 9, kp: 9, td: 8, tr: 5, co: 4, cs: 10 },
+            { id: 5, name: "eSports (MOBA)", pc: 1, ps: 0, pa: 9, km: 8, kp: 8, td: 9, tr: 10, co: 10, cs: 10 },
+            { id: 6, name: "Golf", pc: 2, ps: 4, pa: 2, km: 10, kp: 10, td: 8, tr: 1, co: 1, cs: 10 },
+            { id: 7, name: "Chess", pc: 1, ps: 0, pa: 1, km: 1, kp: 1, td: 10, tr: 8, co: 9, cs: 10 },
+            { id: 8, name: "Hiking", pc: 6, ps: 3, pa: 3, km: 2, kp: 1, td: 2, tr: 1, co: 0, cs: 0 },
+            { id: 9, name: "Watching TV", pc: 0, ps: 0, pa: 0, km: 0, kp: 0, td: 0, tr: 0, co: 0, cs: 0 },
+        ];
+
+        let weights = { p: 0.45, k: 0.25, t: 0.15, c: 0.15 };
+        let calcMethod = 'arithmetic'; // 'arithmetic' or 'geometric'
+
+        function setMethod(method) {
+            calcMethod = method;
+            
+            // Update UI classes for buttons
+            const btnA = document.getElementById('btnArithmetic');
+            const btnG = document.getElementById('btnGeometric');
+            
+            if (method === 'arithmetic') {
+                btnA.className = "px-3 py-1 rounded-md bg-white shadow-sm text-blue-700 transition-all";
+                btnG.className = "px-3 py-1 rounded-md text-slate-500 hover:text-slate-700 transition-all";
+            } else {
+                btnA.className = "px-3 py-1 rounded-md text-slate-500 hover:text-slate-700 transition-all";
+                btnG.className = "px-3 py-1 rounded-md bg-white shadow-sm text-blue-700 transition-all";
+            }
+            
+            renderTable();
+        }
+
+        function calculateMean(values) {
+            if (calcMethod === 'arithmetic') {
+                const sum = values.reduce((a, b) => a + b, 0);
+                return sum / values.length;
+            } else {
+                // Geometric Mean
+                // Note: If any value is 0, geometric mean is 0.
+                const product = values.reduce((a, b) => a * b, 1);
+                return Math.pow(product, 1 / values.length);
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('sportsTableBody');
+            tbody.innerHTML = '';
+
+            // Sort by score descending
+            const calculatedData = sportsData.map(sport => {
+                const p = calculateMean([sport.pc, sport.ps, sport.pa]);
+                const k = calculateMean([sport.km, sport.kp]);
+                const t = calculateMean([sport.td, sport.tr]);
+                const c = calculateMean([sport.co, sport.cs]);
+                
+                const score = 10 * ((weights.p * p) + (weights.k * k) + (weights.t * t) + (weights.c * c));
+                return { ...sport, p, k, t, c, score };
+            }).sort((a, b) => b.score - a.score);
+
+            calculatedData.forEach(sport => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors group";
+                
+                // Score Color Coding (Stoplight)
+                let scoreColor = "text-red-600";
+                let barColor = "bg-red-500";
+                
+                if(sport.score >= 75) { 
+                    scoreColor = "text-green-600"; 
+                    barColor="bg-green-500"; 
+                }
+                else if(sport.score >= 40) { 
+                    scoreColor = "text-yellow-600"; 
+                    barColor="bg-yellow-400"; 
+                }
+
+                tr.innerHTML = `
+                    <td class="p-2 sticky left-0 bg-white group-hover:bg-slate-50 z-10 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+                        <input type="text" value="${sport.name}" onchange="updateName(${sport.id}, this.value)" 
+                            class="w-full font-bold text-slate-700 bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none">
+                    </td>
+
+                    <!-- Physical Inputs -->
+                    <td class="p-1 text-center bg-red-50/30"><input type="number" min="0" max="10" value="${sport.pc}" onchange="updateVal(${sport.id}, 'pc', this.value)" class="w-10 text-center bg-transparent border border-transparent hover:border-slate-200 rounded input-cell"></td>
+                    <td class="p-1 text-center bg-red-50/30"><input type="number" min="0" max="10" value="${sport.ps}" onchange="updateVal(${sport.id}, 'ps', this.value)" class="w-10 text-center bg-transparent border border-transparent hover:border-slate-200 rounded input-cell"></td>
+                    <td class="p-1 text-center bg-red-50/30"><input type="number" min="0" max="10" value="${sport.pa}" onchange="updateVal(${sport.id}, 'pa', this.value)" class="w-10 text-center bg-transparent border border-transparent hover:border-slate-200 rounded input-cell"></td>
+                    <td class="p-1 text-center font-bold text-red-700 bg-red-100 border-r border-slate-200">${sport.p.toFixed(1)}</td>
+
+                    <!-- Skill Inputs -->
+                    <td class="p-1 text-center bg-blue-50/30"><input type="number" min="0" max="10" value="${sport.km}" onchange="updateVal(${sport.id}, 'km', this.value)" class="w-10 text-center bg-transparent border border-transparent hover:border-slate-200 rounded input-cell"></td>
+                    <td class="p-1 text-center bg-blue-50/30"><input type="number" min="0" max="10" value="${sport.kp}" onchange="updateVal(${sport.id}, 'kp', this.value)" class="w-10 text-center bg-transparent border border-transparent hover:border-slate-200 rounded input-cell"></td>
+                    <td class="p-1 text-center font-bold text-blue-700 bg-blue-100 border-r border-slate-200">${sport.k.toFixed(1)}</td>
+
+                    <!-- Strategy Inputs -->
+                    <td class="p-1 text-center bg-purple-50/30"><input type="number" min="0" max="10" value="${sport.td}" onchange="updateVal(${sport.id}, 'td', this.value)" class="w-10 text-center bg-transparent border border-transparent hover:border-slate-200 rounded input-cell"></td>
+                    <td class="p-1 text-center bg-purple-50/30"><input type="number" min="0" max="10" value="${sport.tr}" onchange="updateVal(${sport.id}, 'tr', this.value)" class="w-10 text-center bg-transparent border border-transparent hover:border-slate-200 rounded input-cell"></td>
+                    <td class="p-1 text-center font-bold text-purple-700 bg-purple-100 border-r border-slate-200">${sport.t.toFixed(1)}</td>
+
+                    <!-- Competition Inputs -->
+                    <td class="p-1 text-center bg-emerald-50/30"><input type="number" min="0" max="10" value="${sport.co}" onchange="updateVal(${sport.id}, 'co', this.value)" class="w-10 text-center bg-transparent border border-transparent hover:border-slate-200 rounded input-cell"></td>
+                    <td class="p-1 text-center bg-emerald-50/30"><input type="number" min="0" max="10" value="${sport.cs}" onchange="updateVal(${sport.id}, 'cs', this.value)" class="w-10 text-center bg-transparent border border-transparent hover:border-slate-200 rounded input-cell"></td>
+                    <td class="p-1 text-center font-bold text-emerald-700 bg-emerald-100 border-r border-slate-200">${sport.c.toFixed(1)}</td>
+
+                    <!-- Final Score -->
+                    <td class="p-2 sticky right-0 bg-white group-hover:bg-slate-50 z-10 shadow-[-2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+                        <div class="flex flex-col justify-center items-center">
+                            <span class="text-xl font-black ${scoreColor}">${sport.score.toFixed(1)}</span>
+                            <div class="w-full h-1.5 bg-slate-200 rounded-full mt-1 overflow-hidden">
+                                <div class="h-full ${barColor}" style="width: ${sport.score}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-2 text-center">
+                        <button onclick="deleteRow(${sport.id})" class="text-slate-300 hover:text-red-500 transition-colors" title="Delete Row">
+                            &times;
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateVal(id, key, val) {
+            let value = parseFloat(val);
+            if (value < 0) value = 0;
+            if (value > 10) value = 10;
+            
+            const sportIndex = sportsData.findIndex(s => s.id === id);
+            if (sportIndex !== -1) {
+                sportsData[sportIndex][key] = value;
+                renderTable();
+            }
+        }
+
+        function updateName(id, val) {
+            const sportIndex = sportsData.findIndex(s => s.id === id);
+            if (sportIndex !== -1) {
+                sportsData[sportIndex].name = val;
+            }
+        }
+
+        function addNewRow() {
+            const newId = Math.max(...sportsData.map(s => s.id)) + 1;
+            sportsData.push({
+                id: newId,
+                name: "New Activity",
+                pc: 0, ps: 0, pa: 0,
+                km: 0, kp: 0,
+                td: 0, tr: 0,
+                co: 0, cs: 0
+            });
+            renderTable();
+            // Scroll to bottom
+            setTimeout(() => {
+                 const container = document.querySelector('.table-container');
+                 container.scrollTop = container.scrollHeight;
+            }, 100);
+        }
+
+        function deleteRow(id) {
+            if(confirm("Remove this activity?")) {
+                sportsData = sportsData.filter(s => s.id !== id);
+                renderTable();
+            }
+        }
+
+        function updateWeights() {
+            const wP = parseFloat(document.getElementById('weightP').value);
+            const wK = parseFloat(document.getElementById('weightK').value);
+            const wT = parseFloat(document.getElementById('weightT').value);
+            const wC = parseFloat(document.getElementById('weightC').value);
+            
+            const total = wP + wK + wT + wC;
+            
+            const warning = document.getElementById('weightWarning');
+            if (Math.abs(total - 100) > 0.1) {
+                warning.innerText = `Current Total: ${total}%. Weights must sum to 100%.`;
+                warning.classList.remove('hidden');
+            } else {
+                warning.classList.add('hidden');
+                weights = {
+                    p: wP / 100,
+                    k: wK / 100,
+                    t: wT / 100,
+                    c: wC / 100
+                };
+                renderTable();
+            }
+        }
+
+        // Reset function for the reset button
+        document.getElementById('resetWeights').onclick = function() {
+            document.getElementById('weightP').value = 45;
+            document.getElementById('weightK').value = 25;
+            document.getElementById('weightT').value = 15;
+            document.getElementById('weightC').value = 15;
+            updateWeights();
+        };
+
+        // Init
+        renderTable();
+
+    </script>
+</body>
+</html>
